@@ -1,0 +1,20 @@
+{
+  "name": "repair-crm-system",
+  "version": "1.0.0",
+  "description": "MVP CRM and Inventory Management System for Appliance & Electrical Repair Company",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:electron": "cd desktop && npm run dev",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "build:electron": "cd desktop && npm run build",
+    "seed": "cd backend && npm run seed"
+  },
+  "workspaces": [
+    "backend",
+    "frontend",
+    "desktop"
+  ]
+}

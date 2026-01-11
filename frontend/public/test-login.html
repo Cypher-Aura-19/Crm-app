@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Login API Test</h1>
+    <p>This page tests the login endpoint directly from the browser.</p>
+    
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="checkLocalStorage()">Check localStorage</button>
+    <button onclick="clearTokens()">Clear Tokens</button>
+    
+    <div id="results"></div>
+
+    <script>
+        async function testLogin() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="info">Testing login...</div>';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                let html = '<div class="info">';
+                html += '<h3>Raw Response:</h3>';
+                html += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                html += '</div>';
+                
+                if (data.success && data.data) {
+                    html += '<div class="success">';
+                    html += '<h3>✅ Login Successful!</h3>';
+                    html += '<p><strong>Has accessToken:</strong> ' + (data.data.accessToken ? 'YES ✅' : 'NO ❌') + '</p>';
+                    html += '<p><strong>Has refreshToken:</strong> ' + (data.data.refreshToken ? 'YES ✅' : 'NO ❌') + '</p>';
+                    html += '<p><strong>Has user:</strong> ' + (data.data.user ? 'YES ✅' : 'NO ❌') + '</p>';
+                    
+                    if (data.data.accessToken) {
+                        html += '<p><strong>accessToken length:</strong> ' + data.data.accessToken.length + '</p>';
+                        html += '<p><strong>accessToken preview:</strong> ' + data.data.accessToken.substring(0, 50) + '...</p>';
+                        localStorage.setItem('accessToken', data.data.accessToken);
+                        html += '<p>✅ accessToken stored in localStorage</p>';
+                    }
+                    
+                    if (data.data.refreshToken) {
+                        html += '<p><strong>refreshToken length:</strong> ' + data.data.refreshToken.length + '</p>';
+                        html += '<p><strong>refreshToken preview:</strong> ' + data.data.refreshToken.substring(0, 50) + '...</p>';
+                        localStorage.setItem('refreshToken', data.data.refreshToken);
+                        html += '<p>✅ refreshToken stored in localStorage</p>';
+                    }
+                    
+                    if (data.data.user) {
+                        html += '<p><strong>User:</strong> ' + data.data.user.username + ' (' + data.data.user.role + ')</p>';
+                    }
+                    
+                    html += '</div>';
+                } else {
+                    html += '<div class="error">';
+                    html += '<h3>❌ Invalid Response Structure</h3>';
+                    html += '</div>';
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+                // Check localStorage immediately after
+                setTimeout(checkLocalStorage, 500);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                resultsDiv.innerHTML = '<div class="error"><h3>❌ Error:</h3><p>' + error.message + '</p></div>';
+            }
+        }
+        
+        function checkLocalStorage() {
+            const resultsDiv = document.getElementById('results');
+            const accessToken = localStorage.getItem('accessToken');
+            const refreshToken = localStorage.getItem('refreshToken');
+            
+            let html = '<div class="info">';
+            html += '<h3>localStorage Status:</h3>';
+            html += '<p><strong>accessToken in localStorage:</strong> ' + (accessToken ? 'YES ✅ (length: ' + accessToken.length + ')' : 'NO ❌') + '</p>';
+            html += '<p><strong>refreshToken in localStorage:</strong> ' + (refreshToken ? 'YES ✅ (length: ' + refreshToken.length + ')' : 'NO ❌') + '</p>';
+            
+            if (accessToken) {
+                html += '<p><strong>accessToken preview:</strong> ' + accessToken.substring(0, 50) + '...</p>';
+            }
+            if (refreshToken) {
+                html += '<p><strong>refreshToken preview:</strong> ' + refreshToken.substring(0, 50) + '...</p>';
+            }
+            
+            html += '</div>';
+            
+            resultsDiv.innerHTML = (resultsDiv.innerHTML || '') + html;
+        }
+        
+        function clearTokens() {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            document.getElementById('results').innerHTML = '<div class="info">Tokens cleared from localStorage</div>';
+        }
+        
+        // Check localStorage on page load
+        window.onload = function() {
+            checkLocalStorage();
+        };
+    </script>
+</body>
+</html>
+
